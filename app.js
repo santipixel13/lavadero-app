@@ -1,32 +1,102 @@
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('order-form');
+    const receiptNumberInput = document.getElementById('receipt-number');
     const clientNameInput = document.getElementById('client-name');
     const clientPhoneInput = document.getElementById('client-phone');
+    const garmentQtyInput = document.getElementById('garment-qty');
+    const serviceTypeSelect = document.getElementById('service-type');
+    const garmentDescInput = document.getElementById('garment-desc');
+    const btnAddGarment = document.getElementById('btn-add-garment');
+    const addedGarmentsList = document.getElementById('added-garments-list');
     const totalPriceInput = document.getElementById('total-price');
     const ordersList = document.getElementById('orders-list');
     const searchInput = document.getElementById('search-order');
     const activeOrdersEl = document.getElementById('active-orders');
 
     let orders = JSON.parse(localStorage.getItem('lavanderia_wa_orders')) || [];
+    let currentGarments = [];
 
     // ==========================================
     // RESTRICCIONES EN TIEMPO REAL EN LOS INPUTS
     // ==========================================
 
-    // 1. Nombre del cliente: solo letras (incluye tildes y ñ) y espacios
+    // 1. Número de boleta: solo números
+    receiptNumberInput.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/\D/g, '');
+    });
+
+    // 2. Nombre del cliente: solo letras y espacios
     clientNameInput.addEventListener('input', (e) => {
         e.target.value = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚüÜñÑ\s]/g, '');
     });
 
-    // 2. Número de celular: solo números
+    // 3. Número de celular: solo números
     clientPhoneInput.addEventListener('input', (e) => {
         e.target.value = e.target.value.replace(/\D/g, '');
     });
 
-    // 3. Valor total: solo números
+    // 4. Cantidad de prendas: solo números
+    garmentQtyInput.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/\D/g, '');
+    });
+
+    // 5. Valor total: solo números
     totalPriceInput.addEventListener('input', (e) => {
         e.target.value = e.target.value.replace(/\D/g, '');
     });
+
+    // ==========================================
+    // GESTIÓN DE MÚLTIPLES PRENDAS CON DESCRIPCIÓN
+    // ==========================================
+
+    function formatGarmentText(item) {
+        return item.desc ? `${item.qty} ${item.name} (${item.desc})` : `${item.qty} ${item.name}`;
+    }
+
+    function renderCurrentGarments() {
+        addedGarmentsList.innerHTML = '';
+        if (currentGarments.length === 0) {
+            addedGarmentsList.innerHTML = '<small class="muted-hint">Aún no has agregado prendas.</small>';
+            return;
+        }
+
+        currentGarments.forEach((item, index) => {
+            const chip = document.createElement('span');
+            chip.className = 'garment-chip';
+            chip.innerHTML = `
+                ${formatGarmentText(item)}
+                <button type="button" onclick="removeGarment(${index})" title="Quitar">✕</button>
+            `;
+            addedGarmentsList.appendChild(chip);
+        });
+    }
+
+    btnAddGarment.addEventListener('click', () => {
+        const qty = parseInt(garmentQtyInput.value, 10) || 0;
+        const name = serviceTypeSelect.value;
+        const desc = garmentDescInput.value.trim();
+
+        if (qty <= 0) {
+            alert('Ingresa una cantidad válida mayor a 0.');
+            return;
+        }
+
+        const existing = currentGarments.find(g => g.name === name && g.desc.toLowerCase() === desc.toLowerCase());
+        if (existing) {
+            existing.qty += qty;
+        } else {
+            currentGarments.push({ name, qty, desc });
+        }
+
+        garmentQtyInput.value = '1';
+        garmentDescInput.value = '';
+        renderCurrentGarments();
+    });
+
+    window.removeGarment = (index) => {
+        currentGarments.splice(index, 1);
+        renderCurrentGarments();
+    };
 
     // ==========================================
     // FUNCIONES AUXILIARES
@@ -60,19 +130,30 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('submit', (e) => {
         e.preventDefault();
 
+        const receiptNo = receiptNumberInput.value.trim();
         const client = clientNameInput.value.replace(/\s+/g, ' ').trim();
         const phone = formatColombianPhone(clientPhoneInput.value.trim());
-        const service = document.getElementById('service-type').value.trim();
         const total = parseInt(totalPriceInput.value, 10) || 0;
+
+        if (!receiptNo) {
+            alert('Ingresa el número de boleta.');
+            return;
+        }
 
         if (!client) {
             alert('Ingresa un nombre válido (solo letras).');
             return;
         }
 
-        if (phone.length < 10) {
-            alert('Ingresa un número de celular válido de al menos 10 dígitos.');
+        if (!phone) {
+            alert('Ingresa un número de celular válido.');
             return;
+        }
+
+        if (currentGarments.length === 0) {
+            const fallbackQty = parseInt(garmentQtyInput.value, 10) || 1;
+            const fallbackDesc = garmentDescInput.value.trim();
+            currentGarments.push({ name: serviceTypeSelect.value, qty: fallbackQty, desc: fallbackDesc });
         }
 
         if (total <= 0) {
@@ -80,22 +161,28 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        const serviceSummary = currentGarments.map(formatGarmentText).join(', ');
+
         const newOrder = {
-            id: 'PED-' + Math.floor(1000 + Math.random() * 9000),
+            uid: Date.now().toString(),
+            id: 'No. ' + receiptNo,
             client,
             phone,
-            service,
+            service: serviceSummary,
             total,
             notified: false
         };
 
         orders.unshift(newOrder);
         form.reset();
+        garmentQtyInput.value = '1';
+        currentGarments = [];
+        renderCurrentGarments();
         saveAndRender();
     });
 
-    window.notifyReadyWhatsApp = (id) => {
-        const order = orders.find(o => o.id === id);
+    window.notifyReadyWhatsApp = (uid) => {
+        const order = orders.find(o => o.uid === uid);
         if (!order) return;
 
         const message = `Estimado(a) cliente, le saludamos cordialmente de la lavandería. Le informamos que su pedido , por un valor total de ${formatCurrency(order.total)}, se encuentra listo para ser retirado en nuestras instalaciones. Quedamos atentos a su visita. Muchas gracias.`;
@@ -108,8 +195,8 @@ document.addEventListener('DOMContentLoaded', () => {
         window.open(waUrl, '_blank');
     };
 
-    window.deleteOrder = (id) => {
-        orders = orders.filter(o => o.id !== id);
+    window.deleteOrder = (uid) => {
+        orders = orders.filter(o => o.uid !== uid);
         saveAndRender();
     };
 
@@ -135,14 +222,15 @@ document.addEventListener('DOMContentLoaded', () => {
             card.innerHTML = `
                 <div class="order-meta">
                     <h3>${order.client} <span style="color:#00d2ff;">(${order.id})</span></h3>
-                    <p>${order.service} • Tel: +${order.phone} • <strong>${formatCurrency(order.total)}</strong></p>
+                    <p><strong>Prendas:</strong> ${order.service}</p>
+                    <p>Tel: +${order.phone} • Total: <strong>${formatCurrency(order.total)}</strong></p>
                     <span class="badge-status">${order.notified ? 'Listo / Avisado por WhatsApp' : 'En proceso'}</span>
                 </div>
                 <div class="order-actions">
-                    <button type="button" class="btn-whatsapp" onclick="notifyReadyWhatsApp('${order.id}')">
+                    <button type="button" class="btn-whatsapp" onclick="notifyReadyWhatsApp('${order.uid}')">
                         Avisar por WhatsApp
                     </button>
-                    <button type="button" class="btn-delete" onclick="deleteOrder('${order.id}')" title="Eliminar">✕</button>
+                    <button type="button" class="btn-delete" onclick="deleteOrder('${order.uid}')" title="Eliminar">✕</button>
                 </div>
             `;
 
