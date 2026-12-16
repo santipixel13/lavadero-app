@@ -217,11 +217,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderOrders(filter = '') {
         const q = filter.trim().toLowerCase();
-        const filtered = orders.filter(o =>
-            o.client.toLowerCase().includes(q) ||
-            o.id.toLowerCase().includes(q) ||
-            o.service.toLowerCase().includes(q)
-        );
+        const qDigits = q.replace(/\D/g, '');
+
+        const filtered = orders.filter(o => {
+            const matchText =
+                o.client.toLowerCase().includes(q) ||
+                o.id.toLowerCase().includes(q) ||
+                o.service.toLowerCase().includes(q);
+
+            const matchPhone = qDigits.length > 0 && String(o.phone).includes(qDigits);
+
+            return matchText || matchPhone;
+        });
 
         ordersList.innerHTML = '';
 
