@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lavandero | Avisos por WhatsApp</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+    </div>
+
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <span class="icon">🫧</span>
+                <h1>Panel <span>LAVANDERO</span></h1>
+            </div>
+            <div class="stats">
+                <div class="stat-pill">
+                    <small>Pedidos Activos</small>
+                    <strong id="active-orders">0</strong>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-grid">
+            <!-- Formulario para registrar pedido -->
+            <section class="card">
+                <h2>Registrar Pedido</h2>
+                <form id="order-form">
+                    <div class="input-group">
+                        <label for="client-name">Nombre del Cliente (solo letras)</label>
+                        <input type="text" id="client-name" placeholder="Ej. Laura Martínez" autocomplete="off" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="client-phone">Celular / WhatsApp (+57 automático, solo números)</label>
+                        <input type="text" id="client-phone" inputmode="numeric" maxlength="12" placeholder="Ej. 3101234567" autocomplete="off" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="service-type">Servicio / Prendas</label>
+                        <input type="text" id="service-type" placeholder="Ej. 4 kg ropa / 1 edredón" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="total-price">Valor Total ($) (solo números)</label>
+                        <input type="text" id="total-price" inputmode="numeric" placeholder="Ej. 18000" autocomplete="off" required>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Guardar Pedido</button>
+                </form>
+            </section>
+
+            <!-- Listado de pedidos -->
+            <section class="card">
+                <div class="list-header">
+                    <h2>Pedidos Registrados</h2>
+                    <input type="text" id="search-order" placeholder="Buscar cliente o código...">
+                </div>
+                <div id="orders-list" class="orders-container"></div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
