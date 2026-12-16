@@ -17,30 +17,45 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentGarments = [];
 
     // ==========================================
+    // GENERADOR AUTOMÁTICO DESDE 00001
+    // ==========================================
+
+    function formatReceiptNumber(num) {
+        return String(num).padStart(5, '0');
+    }
+
+    function getNextReceiptNumber() {
+        let lastNumber = parseInt(localStorage.getItem('lavanderia_last_receipt_v2'), 10);
+        if (isNaN(lastNumber)) {
+            lastNumber = 0;
+        }
+        return lastNumber + 1;
+    }
+
+    function updateReceiptPreview() {
+        receiptNumberInput.value = 'No. ' + formatReceiptNumber(getNextReceiptNumber());
+    }
+
+    // ==========================================
     // RESTRICCIONES EN TIEMPO REAL EN LOS INPUTS
     // ==========================================
 
-    // 1. Número de boleta: solo números
-    receiptNumberInput.addEventListener('input', (e) => {
-        e.target.value = e.target.value.replace(/\D/g, '');
-    });
-
-    // 2. Nombre del cliente: solo letras y espacios
+    // 1. Nombre del cliente: solo letras y espacios
     clientNameInput.addEventListener('input', (e) => {
         e.target.value = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚüÜñÑ\s]/g, '');
     });
 
-    // 3. Número de celular: solo números
+    // 2. Número de celular: solo números
     clientPhoneInput.addEventListener('input', (e) => {
         e.target.value = e.target.value.replace(/\D/g, '');
     });
 
-    // 4. Cantidad de prendas: solo números
+    // 3. Cantidad de prendas: solo números
     garmentQtyInput.addEventListener('input', (e) => {
         e.target.value = e.target.value.replace(/\D/g, '');
     });
 
-    // 5. Valor total: solo números
+    // 4. Valor total: solo números
     totalPriceInput.addEventListener('input', (e) => {
         e.target.value = e.target.value.replace(/\D/g, '');
     });
@@ -116,6 +131,7 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('lavanderia_wa_orders', JSON.stringify(orders));
         renderOrders(searchInput.value);
         updateCounter();
+        updateReceiptPreview();
     }
 
     function updateCounter() {
@@ -130,15 +146,9 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('submit', (e) => {
         e.preventDefault();
 
-        const receiptNo = receiptNumberInput.value.trim();
         const client = clientNameInput.value.replace(/\s+/g, ' ').trim();
         const phone = formatColombianPhone(clientPhoneInput.value.trim());
         const total = parseInt(totalPriceInput.value, 10) || 0;
-
-        if (!receiptNo) {
-            alert('Ingresa el número de boleta.');
-            return;
-        }
 
         if (!client) {
             alert('Ingresa un nombre válido (solo letras).');
@@ -161,17 +171,22 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        const nextReceipt = getNextReceiptNumber();
+        const formattedCode = formatReceiptNumber(nextReceipt);
         const serviceSummary = currentGarments.map(formatGarmentText).join(', ');
 
         const newOrder = {
             uid: Date.now().toString(),
-            id: 'No. ' + receiptNo,
+            id: 'No. ' + formattedCode,
             client,
             phone,
             service: serviceSummary,
             total,
             notified: false
         };
+
+        // Guarda el nuevo consecutivo alcanzado
+        localStorage.setItem('lavanderia_last_receipt_v2', nextReceipt.toString());
 
         orders.unshift(newOrder);
         form.reset();
