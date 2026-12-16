@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lavandero | Avisos por WhatsApp</title>
+    <title>LAVASECO | Control de Pedidos</title>
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
 </head>
@@ -17,7 +17,7 @@
         <header>
             <div class="logo">
                 <span class="icon">🫧</span>
-                <h1>Panel <span>LAVANDERO</span></h1>
+                <h1>LAVASECO <span>PANEL</span></h1>
             </div>
             <div class="stats">
                 <div class="stat-pill">
@@ -33,6 +33,11 @@
                 <h2>Registrar Pedido</h2>
                 <form id="order-form">
                     <div class="input-group">
+                        <label for="receipt-number">No. de Boleta / Recibo (solo números)</label>
+                        <input type="text" id="receipt-number" inputmode="numeric" placeholder="Ej. 24241" autocomplete="off" required>
+                    </div>
+
+                    <div class="input-group">
                         <label for="client-name">Nombre del Cliente (solo letras)</label>
                         <input type="text" id="client-name" placeholder="Ej. Laura Martínez" autocomplete="off" required>
                     </div>
@@ -42,14 +47,42 @@
                         <input type="text" id="client-phone" inputmode="numeric" maxlength="12" placeholder="Ej. 3101234567" autocomplete="off" required>
                     </div>
 
-                    <div class="input-group">
-                        <label for="service-type">Servicio / Prendas</label>
-                        <input type="text" id="service-type" placeholder="Ej. 4 kg ropa / 1 edredón" required>
+                    <!-- Selector de múltiples prendas con descripción -->
+                    <div class="garment-builder">
+                        <label>Agregar Piezas / Prendas al Pedido</label>
+                        <div class="row-group">
+                            <input type="text" id="garment-qty" inputmode="numeric" value="1" placeholder="Cant." autocomplete="off">
+                            <select id="service-type">
+                                <option value="Conjuntos">Conjuntos</option>
+                                <option value="Vestidos">Vestidos</option>
+                                <option value="Pantalones">Pantalones</option>
+                                <option value="Sacos">Sacos</option>
+                                <option value="Faldas">Faldas</option>
+                                <option value="Corbatas">Corbatas</option>
+                                <option value="Gabardinas">Gabardinas</option>
+                                <option value="Busos">Busos</option>
+                                <option value="Batas">Batas</option>
+                                <option value="Camisas">Camisas</option>
+                                <option value="Chaquetas">Chaquetas</option>
+                                <option value="Cubrelechos">Cubrelechos</option>
+                                <option value="Cobijas">Cobijas</option>
+                            </select>
+                        </div>
+
+                        <div class="desc-row">
+                            <input type="text" id="garment-desc" placeholder="Descripción (ej. azul oscuro, manchado, delicado...)" autocomplete="off">
+                            <button type="button" id="btn-add-garment" class="btn-secondary">+ Agregar</button>
+                        </div>
+
+                        <!-- Lista temporal de prendas añadidas -->
+                        <div id="added-garments-list" class="added-garments">
+                            <small class="muted-hint">Aún no has agregado prendas.</small>
+                        </div>
                     </div>
 
                     <div class="input-group">
                         <label for="total-price">Valor Total ($) (solo números)</label>
-                        <input type="text" id="total-price" inputmode="numeric" placeholder="Ej. 18000" autocomplete="off" required>
+                        <input type="text" id="total-price" inputmode="numeric" placeholder="Ej. 35000" autocomplete="off" required>
                     </div>
 
                     <button type="submit" class="btn-primary">Guardar Pedido</button>
@@ -60,7 +93,7 @@
             <section class="card">
                 <div class="list-header">
                     <h2>Pedidos Registrados</h2>
-                    <input type="text" id="search-order" placeholder="Buscar cliente o código...">
+                    <input type="text" id="search-order" placeholder="Buscar boleta, cliente o prenda...">
                 </div>
                 <div id="orders-list" class="orders-container"></div>
             </section>
