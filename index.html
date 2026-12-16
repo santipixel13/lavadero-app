@@ -33,8 +33,8 @@
                 <h2>Registrar Pedido</h2>
                 <form id="order-form">
                     <div class="input-group">
-                        <label for="receipt-number">No. de Boleta / Recibo (solo números)</label>
-                        <input type="text" id="receipt-number" inputmode="numeric" placeholder="Ej. 24241" autocomplete="off" required>
+                        <label for="receipt-number">No. de Boleta / Recibo (Automático)</label>
+                        <input type="text" id="receipt-number" value="No. 00001" readonly style="color: #00d2ff; font-weight: 700; cursor: not-allowed; background: rgba(0, 210, 255, 0.08); border-color: rgba(0, 210, 255, 0.4);">
                     </div>
 
                     <div class="input-group">
@@ -100,6 +100,6 @@
         </main>
     </div>
 
-    <script src="app.js"></script>
+    <script src="app.js?v=2"></script>
 </body>
 </html>
