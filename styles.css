@@ -256,7 +256,7 @@ input:focus, select:focus {
 }
 
 .list-header input {
-    max-width: 240px;
+    max-width: 280px;
     padding: 8px 12px;
     font-size: 0.88rem;
 }
